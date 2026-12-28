@@ -278,9 +278,12 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     return rest[Math.floor(Math.random() * rest.length)];
   };
   const color = same && colors.includes(old.color) ? old.color : pick(colors, old.color);
+  /* The greeting comes on the first return, then on about one return in four, never twice in a row */
+  const greeted = old.greeted || old.name === greeting;
+  const greet = old.time && !same && old.name !== greeting && (!greeted || Math.random() < .25);
   const name = same && [...names, greeting].includes(old.name) ? old.name
-    : old.time && !same ? greeting : pick(names, old.name);
-  try { localStorage.setItem("guest", JSON.stringify({ name, color, time: Date.now() })); } catch {}
+    : greet ? greeting : pick(names, old.name);
+  try { localStorage.setItem("guest", JSON.stringify({ name, color, time: Date.now(), greeted: greeted || greet || false })); } catch {}
   const arrow = (scale) => {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 24 * scale;
